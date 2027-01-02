@@ -1,13 +1,11 @@
-package com.example.supermercado_ventas_api;
+package com.davidepinna.marketops;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class SupermercadoVentasApiApplicationTests {
-
+class MarketOpsApplicationTests {
     @Test
     void contextLoads() {
     }
-
 }
