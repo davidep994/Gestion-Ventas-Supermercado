@@ -13,5 +13,5 @@ public record SaleResponse(Long id,Long branchId,String branchName,BigDecimal to
 @PostMapping ResponseEntity<SaleResponse> create(@Valid @RequestBody SaleRequest r){
  var sale=service.create(r.branchId(),r.items().stream().map(i->new SaleService.Line(i.productId(),i.quantity())).toList());
  return ResponseEntity.status(201).body(SaleResponse.from(sale));}
-@GetMapping List<SaleResponse> list(){return sales.findAll().stream().map(SaleResponse::from).toList();}
+@GetMapping List<SaleResponse> list(){return sales.findAllWithItems().stream().map(SaleResponse::from).toList();}
 }
