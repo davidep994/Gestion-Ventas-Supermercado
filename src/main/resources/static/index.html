@@ -2,38 +2,116 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MarketOps | Supermarket Sales & Inventory</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e30613'/%3E%3Cpath fill='%23fff' d='M26 14h12v12h12v12H38v12H26V38H14V26h12z'/%3E%3C/svg%3E">
-<style>:root{color-scheme:dark;--bg:#0b0d10;--panel:#14181f;--line:#262c38;--text:#f4f5f7;--muted:#a7aeba;--red:#ff2b36;--green:#2fd08c}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(720px 420px at 88% -10%,rgba(227,6,19,.16),transparent 62%),var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh}
-main{max-width:980px;margin:0 auto;padding:56px 22px}.eyebrow{color:#ff8a90;font:600 13px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
-h1{font-size:clamp(42px,7vw,72px);line-height:.98;margin:16px 0}p{color:var(--muted);font-size:18px;max-width:44em}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:34px 0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}.card small{color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
-.card b{display:block;font-size:30px;margin-top:8px}.red{color:var(--red)}.green{color:var(--green)}
-button{background:#e30613;color:#fff;border:0;border-radius:12px;padding:14px 22px;font-size:16px;font-weight:800;cursor:pointer}
-button:disabled{opacity:.55;cursor:wait}.note{font-size:14px}ul{color:var(--muted);line-height:1.8}</style></head>
+<style>
+:root{color-scheme:dark;--bg:#0b0d10;--panel:#14181f;--panel2:#10141b;--line:#262c38;--text:#f4f5f7;--muted:#a7aeba;--red:#ff2b36;--green:#2fd08c;--amber:#ffb020}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(820px 460px at 88% -10%,rgba(227,6,19,.16),transparent 62%),var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh}
+main{max-width:1180px;margin:0 auto;padding:48px 22px 64px}.eyebrow{color:#ff8a90;font:600 13px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(42px,7vw,72px);line-height:.98;margin:14px 0}p{color:var(--muted);font-size:17px;max-width:46em;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:28px 0}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}.card small{color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.card b{display:block;font-size:30px;margin-top:8px}.red{color:var(--red)}.green{color:var(--green)}.amber{color:var(--amber)}
+.cols{display:grid;grid-template-columns:1.35fr .85fr;gap:16px}@media(max-width:860px){.cols{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800}.ok{background:rgba(47,208,140,.14);color:var(--green)}.low{background:rgba(255,176,32,.15);color:var(--amber)}
+button{background:#e30613;color:#fff;border:0;border-radius:11px;padding:11px 18px;font-size:15px;font-weight:800;cursor:pointer}button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+button:disabled{opacity:.55;cursor:wait}input,select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font-size:14px;width:100%}
+label{color:var(--muted);font-size:13px;font-weight:700;display:block;margin:12px 0 6px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.note{font-size:14px}
+.qty{width:76px}.sale-line{display:grid;grid-template-columns:1fr 76px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+h2{margin:4px 0 14px;font-size:21px}ul{color:var(--muted);line-height:1.9;padding-left:18px}.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.toolbar>div{min-width:220px;flex:1}
+</style></head>
 <body><main>
 <div class="eyebrow">Sales · Inventory · Zürich branches</div><h1>MarketOps</h1>
-<p>Supermarket sales and inventory with one hard rule: stock never goes negative. Every sale is atomic, decrements branch inventory and is priced with BigDecimal.</p>
+<p>Supermarket sales and inventory with one hard rule: <strong style="color:var(--text)">stock never goes negative.</strong> Sales are atomic, priced with BigDecimal and decrement branch inventory in the same transaction.</p>
+
 <div class="grid">
 <div class="card"><small>Branches</small><b id="branches">—</b></div>
 <div class="card"><small>Products</small><b id="products">—</b></div>
 <div class="card"><small>Sales</small><b id="sales">—</b></div>
 <div class="card"><small>Revenue</small><b id="revenue" class="green">—</b></div>
-<div class="card"><small>Low stock</small><b id="low" class="red">—</b></div>
+<div class="card"><small>Low stock</small><b id="low" class="amber">—</b></div>
 </div>
-<button id="run">Sell 1 espresso + 1 chocolate in Höngg</button>
-<p class="note" id="status">Demo login is automatic. Watch revenue and stock move.</p>
-<h2>Top products</h2><ul id="topList"></ul>
-</main><script>
-let token='';
+
+<div class="panel" style="margin-bottom:16px">
+<div class="toolbar"><div><label for="branchSelect">Branch</label><select id="branchSelect"></select></div>
+<button class="ghost" id="refresh">Refresh</button></div>
+<p class="note" id="status">Demo login is automatic. Synthetic data only.</p>
+</div>
+
+<div class="cols">
+<section class="panel"><h2>Inventory</h2>
+<table><thead><tr><th>SKU</th><th>Product</th><th>Stock</th><th>Reorder</th><th>Status</th></tr></thead><tbody id="inventoryBody"></tbody></table>
+<h2 style="margin-top:26px">Top products</h2><ul id="topList"></ul>
+<h2 style="margin-top:26px">Recent sales</h2>
+<table><thead><tr><th>#</th><th>Branch</th><th>Items</th><th>Total</th></tr></thead><tbody id="salesBody"></tbody></table>
+</section>
+
+<aside>
+<section class="panel"><h2>New sale</h2><div id="saleLines"></div>
+<p class="note">Choose quantities. Insufficient stock is rejected and nothing is decremented.</p>
+<button id="sell">Complete sale</button></section>
+
+<section class="panel" style="margin-top:16px"><h2>Add product</h2>
+<label>SKU</label><input id="pSku" placeholder="CAF-002">
+<label>Name</label><input id="pName" placeholder="Cappuccino Beans 500g">
+<div class="row"><div><label>Category</label><input id="pCategory" placeholder="Coffee"></div>
+<div><label>Price CHF</label><input id="pPrice" type="number" min="0" step="0.05" placeholder="9.90"></div></div>
+<p></p><button id="addProduct">Add product</button></section>
+
+<section class="panel" style="margin-top:16px"><h2>Set stock</h2>
+<label>Product</label><select id="stockProduct"></select>
+<div class="row"><div><label>Quantity</label><input id="stockQty" type="number" min="0" value="20"></div>
+<div><label>Reorder level</label><input id="stockReorder" type="number" min="0" value="10"></div></div>
+<p></p><button id="setStock">Set stock at branch</button></section>
+
+<section class="panel" style="margin-top:16px"><h2>Add branch</h2>
+<label>Name</label><input id="bName" placeholder="MarketOps Oerlikon">
+<label>City</label><input id="bCity" placeholder="Zürich">
+<p></p><button id="addBranch">Add branch</button></section>
+</aside>
+</div>
+</main>
+<script>
+let token='',branchList=[],productList=[];
+const $=id=>document.getElementById(id);
 const money=v=>'CHF '+Number(v).toLocaleString('en-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
-async function login(){const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'admin@marketops.example',password:'demo1234'})});token=(await r.json()).token;}
-async function load(){if(!token)await login();const r=await fetch('/api/stats',{headers:{Authorization:'Bearer '+token}});const d=await r.json();
-branches.textContent=d.branches;products.textContent=d.products;sales.textContent=d.sales;revenue.textContent=money(d.revenue);low.textContent=d.lowStock;
-topList.innerHTML=d.topProducts.map(p=>`<li>${p.name} — ${p.quantity} sold · ${money(p.revenue)}</li>`).join('');}
-run.onclick=async()=>{run.disabled=true;status.textContent='Selling…';
-try{if(!token)await login();const r=await fetch('/api/sales',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({branchId:1,items:[{productId:1,quantity:1},{productId:4,quantity:1}]})});
-const d=await r.json();status.textContent=r.ok?`Sale #${d.id} completed: ${money(d.total)}. Stock decremented.`:(d.message||'Sale rejected.');await load();}
-catch(e){status.textContent='Backend is waking up. Try again in a minute.';}run.disabled=false;};
-load().catch(()=>status.textContent='Backend is waking up. Refresh in a minute.');
+async function api(path,options={}){if(!token)await login();
+ const r=await fetch(path,{...options,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...(options.headers||{})}});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||('Request failed '+r.status));return d;}
+async function login(){const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'admin@marketops.example',password:'demo1234'})});
+ if(!r.ok)throw new Error('Demo login failed');token=(await r.json()).token;}
+function branchId(){return Number($('branchSelect').value||1);}
+async function load(){
+ const [stats,branches,products,sales]=await Promise.all([api('/api/stats'),api('/api/branches'),api('/api/products'),api('/api/sales')]);
+ branchList=branches;productList=products;
+ $('branches').textContent=stats.branches;$('products').textContent=stats.products;$('sales').textContent=stats.sales;
+ $('revenue').textContent=money(stats.revenue);$('low').textContent=stats.lowStock;
+ const current=$('branchSelect').value;
+ $('branchSelect').innerHTML=branches.map(b=>`<option value="${b.id}">${b.name} · ${b.city}</option>`).join('');
+ if(current)$('branchSelect').value=current;
+ $('stockProduct').innerHTML=products.map(p=>`<option value="${p.id}">${p.sku} · ${p.name}</option>`).join('');
+ $('topList').innerHTML=stats.topProducts.length?stats.topProducts.map(p=>`<li>${p.name} — ${p.quantity} sold · ${money(p.revenue)}</li>`).join(''):'<li>No sales yet</li>';
+ $('salesBody').innerHTML=sales.slice(-8).reverse().map(s=>`<tr><td>${s.id}</td><td>${s.branchName}</td><td>${s.items.map(i=>i.quantity+'× '+i.productName).join(', ')}</td><td>${money(s.total)}</td></tr>`).join('');
+ await loadInventory();
+ $('saleLines').innerHTML=products.map(p=>`<div class="sale-line"><span>${p.name}<br><small style="color:var(--muted)">${p.sku} · ${money(p.price)}</small></span><input class="qty" type="number" min="0" value="0" data-product="${p.id}"></div>`).join('');
+}
+async function loadInventory(){const inv=await api('/api/inventory?branchId='+branchId());
+ $('inventoryBody').innerHTML=inv.length?inv.map(i=>`<tr><td>${i.sku}</td><td>${i.productName}</td><td><strong>${i.quantity}</strong></td><td>${i.reorderLevel}</td><td><span class="pill ${i.lowStock?'low':'ok'}">${i.lowStock?'Low stock':'In stock'}</span></td></tr>`).join(''):'<tr><td colspan="5">No inventory at this branch yet. Set stock on the right.</td></tr>';}
+async function act(button,fn){button.disabled=true;try{await fn();await load();}catch(e){$('status').textContent=e.message;}button.disabled=false;}
+$('branchSelect').onchange=()=>loadInventory().catch(e=>$('status').textContent=e.message);
+$('refresh').onclick=()=>act($('refresh'),async()=>{$('status').textContent='Refreshed.';});
+$('sell').onclick=()=>act($('sell'),async()=>{
+ const items=[...document.querySelectorAll('.qty')].map(i=>({productId:Number(i.dataset.product),quantity:Number(i.value)})).filter(i=>i.quantity>0);
+ if(!items.length)throw new Error('Choose at least one quantity.');
+ const sale=await api('/api/sales',{method:'POST',body:JSON.stringify({branchId:branchId(),items})});
+ $('status').textContent=`Sale #${sale.id} completed: ${money(sale.total)}. Stock decremented.`;});
+$('addProduct').onclick=()=>act($('addProduct'),async()=>{
+ const p=await api('/api/products',{method:'POST',body:JSON.stringify({sku:$('pSku').value,name:$('pName').value,category:$('pCategory').value,price:Number($('pPrice').value)})});
+ $('status').textContent=`Product ${p.sku} added. Set its stock next.`;});
+$('setStock').onclick=()=>act($('setStock'),async()=>{
+ await api('/api/inventory',{method:'POST',body:JSON.stringify({branchId:branchId(),productId:Number($('stockProduct').value),quantity:Number($('stockQty').value),reorderLevel:Number($('stockReorder').value)})});
+ $('status').textContent='Stock updated at selected branch.';});
+$('addBranch').onclick=()=>act($('addBranch'),async()=>{
+ const b=await api('/api/branches',{method:'POST',body:JSON.stringify({name:$('bName').value,city:$('bCity').value})});
+ $('status').textContent=`Branch ${b.name} added.`;});
+load().catch(e=>$('status').textContent='Backend is waking up. Refresh in a minute. '+e.message);
 </script></body></html>
