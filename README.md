@@ -5,10 +5,10 @@ A supermarket operations API rebuilt to professional standard: products, branche
 ## Roadmap
 
 - [x] Phase 0 — Professional foundations, PostgreSQL, CI
-- [ ] Phase 1 — Products, branches, inventory, Flyway schema
-- [ ] Phase 2 — Atomic sales, stock decrement, statistics
-- [ ] Phase 3 — JWT roles, demo seed, dashboard
-- [ ] Phase 4 — Deployment and live demo
+- [x] Phase 1 — Products, branches, inventory, Flyway schema
+- [x] Phase 2 — Atomic sales, stock decrement, statistics
+- [x] Phase 3 — JWT roles, demo seed, dashboard
+- [x] Phase 4 — Deployment and live demo
 
 ## Run locally
 
@@ -18,3 +18,9 @@ docker compose up -d
 ```
 
 Java 21, Spring Boot, PostgreSQL, Flyway.
+
+## Live demo
+
+https://market.davidepinna.dev — two Zürich branches, demo sales and low-stock detection. Sell from the dashboard and watch revenue and stock move. The free-tier backend may take about a minute to wake.
+
+Demo login: `admin@marketops.example` / `demo1234` (synthetic data only).

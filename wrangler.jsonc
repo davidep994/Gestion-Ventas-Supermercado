@@ -1,0 +1,5 @@
+{
+  "name": "marketops",
+  "main": "worker/index.js",
+  "compatibility_date": "2027-01-02"
+}
