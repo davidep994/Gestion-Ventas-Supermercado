@@ -23,14 +23,14 @@ button:disabled{opacity:.55;cursor:wait}.note{font-size:14px}ul{color:var(--mute
 </div>
 <button id="run">Sell 1 espresso + 1 chocolate in Höngg</button>
 <p class="note" id="status">Demo login is automatic. Watch revenue and stock move.</p>
-<h2>Top products</h2><ul id="top"></ul>
+<h2>Top products</h2><ul id="topList"></ul>
 </main><script>
 let token='';
 const money=v=>'CHF '+Number(v).toLocaleString('en-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
 async function login(){const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'admin@marketops.example',password:'demo1234'})});token=(await r.json()).token;}
 async function load(){if(!token)await login();const r=await fetch('/api/stats',{headers:{Authorization:'Bearer '+token}});const d=await r.json();
 branches.textContent=d.branches;products.textContent=d.products;sales.textContent=d.sales;revenue.textContent=money(d.revenue);low.textContent=d.lowStock;
-top.innerHTML=d.topProducts.map(p=>`<li>${p.name} — ${p.quantity} sold · ${money(p.revenue)}</li>`).join('');}
+topList.innerHTML=d.topProducts.map(p=>`<li>${p.name} — ${p.quantity} sold · ${money(p.revenue)}</li>`).join('');}
 run.onclick=async()=>{run.disabled=true;status.textContent='Selling…';
 try{if(!token)await login();const r=await fetch('/api/sales',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({branchId:1,items:[{productId:1,quantity:1},{productId:4,quantity:1}]})});
 const d=await r.json();status.textContent=r.ok?`Sale #${d.id} completed: ${money(d.total)}. Stock decremented.`:(d.message||'Sale rejected.');await load();}
